@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tienda online con productos de FakeStore API">
+    <title>Tienda Online - Productos</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="extra-features.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">
+                <i class="fas fa-store"></i>
+                Alimazon
+            </h1>
+            <div class="header-controls">
+                <button class="cart-toggle" id="cartToggle" aria-label="Abrir carrito">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Filters Section -->
+            <section class="filters-section">
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Buscar productos por nombre o descripción..."
+                            aria-label="Buscar productos"
+                        >
+                    </div>
+                    <div class="search-info">
+                        <small>Escribe para buscar en tiempo real</small>
+                    </div>
+                </div>
+                
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label for="categoryFilter">Categoría:</label>
+                        <select id="categoryFilter" aria-label="Filtrar por categoría">
+                            <option value="">Todas las categorías</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="sortFilter">Ordenar por:</label>
+                        <select id="sortFilter" aria-label="Ordenar productos">
+                            <option value="">Sin ordenar</option>
+                            <option value="price-asc">Precio: Menor a Mayor</option>
+                            <option value="price-desc">Precio: Mayor a Menor</option>
+                            <option value="name-asc">Nombre: A-Z</option>
+                            <option value="name-desc">Nombre: Z-A</option>
+
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section class="products-section">
+                <div class="products-header">
+                    <h2>Productos</h2>
+                    <p class="products-count" id="productsCount">Cargando productos...</p>
+                </div>
+                
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products will be dynamically inserted here -->
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Cargando productos...</p>
+                </div>
+                
+                <div class="no-products" id="noProducts" style="display: none;">
+                    <i class="fas fa-search"></i>
+                    <h3>No se encontraron productos</h3>
+                    <p>Intenta ajustar los filtros de búsqueda</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Shopping Cart Sidebar -->
+    <aside class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>
+                <i class="fas fa-shopping-cart"></i>
+                Carrito de Compras
+            </h3>
+            <button class="close-cart" id="closeCart" aria-label="Cerrar carrito">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="cart-layout">
+            <!-- cosas a la izquierda, contenido del carrito -->
+            <div class="cart-items-section">
+                <h4>Productos en el carrito</h4>
+                <div class="cart-content" id="cartContent">
+                    <!-- el contenido del carrito se pone aquí -->
+                </div>
+            </div>
+            
+            <!-- cosas a la derecha, resumen de la compra -->
+            <div class="cart-summary-section">
+                <h4>Resumen de la compra</h4>
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Items:</span>
+                        <span id="cartItemsCount">0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Costo envío:</span>
+                        <span>$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>IVA/Impuestos:</span>
+                        <span>$0.00</span>
+                    </div>
+                    </div>
+                    <div class="summary-row total-row">
+                        <span>Total:</span>
+                        <span class="total-amount" id="totalAmount">$0.00</span>
+                    </div>
+
+
+                <div class="cart-actions">
+                    <button class="checkout-btn" id="checkoutBtn" disabled>
+                        <i class="fas fa-credit-card"></i>
+                        Ir a pagar
+                    </button>
+                    <button class="clear-cart-btn" id="clearCartBtn">
+                        <i class="fas fa-trash"></i>
+                        Vaciar Carrito
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Cart Overlay -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+    <!-- Product Modal -->
+    <div class="product-modal" id="productModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeModal" aria-label="Cerrar modal">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-body" id="modalBody">
+                <!-- Product details will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="login-modal" id="loginModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeLoginModal" aria-label="Cerrar modal de login">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-body">
+                <div class="login-wrapper">
+                    <div class="logo">
+                        <img src="./assets/logotienda.png" alt="Logo" width="100" />
+                    </div>
+                    <h2>Iniciar Sesión</h2>
+                    <p>Por favor ingrese sus credenciales para continuar con la compra</p>
+
+                    <form id="loginForm">
+                        <div class="input-box">
+                            <input type="text" id="usuario" placeholder="Usuario" required />
+                        </div>
+                        <div class="input-box">
+                            <input type="password" id="password" placeholder="Contraseña" required />
+                        </div>
+                        <div class="remember-Password">
+                            <label><input type="checkbox" id="recordarDatos"> Recordar</label>
+                            <a href="#" onclick="mostrarRecuperarPassword()">¿Olvidaste tu contraseña?</a>
+                        </div>
+                        <button type="submit" class="btn">Iniciar Sesión</button>
+                    </form>
+
+                    <div class="register-link">
+                        <p>¿No tienes una cuenta? <a href="#" onclick="mostrarRegistro()">Registrarse</a></p>
+                    </div>
+
+                    <div class="estado" id="estado">Esperando ingreso...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="register-modal" id="registerModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeRegisterModal" aria-label="Cerrar modal de registro">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-body">
+                <div class="login-wrapper">
+                    <div class="logo">
+                        <img src="./assets/logotienda.png" alt="Logo" width="100" />
+                    </div>
+                    <h2>Crear Cuenta</h2>
+                    <p>Complete el formulario para crear su cuenta</p>
+
+                    <form id="registerForm">
+                        <div class="input-box">
+                            <input type="text" id="newUser" placeholder="Usuario" required />
+                        </div>
+                        <div class="input-box">
+                            <input type="password" id="newPassword" placeholder="Contraseña" required />
+                        </div>
+                        <div class="input-box">
+                            <input type="password" id="confirmPassword" placeholder="Confirmar Contraseña" required />
+                        </div>
+                        <button type="submit" class="btn">Registrarse</button>
+                    </form>
+
+                    <div class="register-link">
+                        <p>¿Ya tienes una cuenta? <a href="#" onclick="mostrarLogin()">Iniciar Sesión</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div class="forgot-modal" id="forgotModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeForgotModal" aria-label="Cerrar modal de recuperación">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-body">
+                <div class="login-wrapper">
+                    <div class="logo">
+                        <img src="./assets/logotienda.png" alt="Logo" width="100" />
+                    </div>
+                    <h2>Recuperar Contraseña</h2>
+                    <p>Ingrese su usuario para recibir instrucciones de recuperación</p>
+
+                    <form id="forgotForm">
+                        <div class="input-box">
+                            <input type="text" id="recoveryUser" placeholder="Usuario" required />
+                        </div>
+                        <button type="submit" class="btn">Enviar Instrucciones</button>
+                    </form>
+
+                    <div class="register-link">
+                        <p><a href="#" onclick="mostrarLogin()">Volver al Login</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Cargar módulos en orden de dependencia -->
+    <script src="js/modules/utils.js"></script>
+    <script src="js/modules/carrito.js"></script>
+    <script src="js/modules/productos.js"></script>
+    <script src="js/modules/auth.js"></script>
+    <script src="js/modules/eventos.js"></script>
+    <script src="js/modules/extra-features.js"></script>
+    
+    <!-- Aplicación principal -->
+    <script src="js/app.js"></script>
+</body>
+</html>
